@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Atelier BR – Estúdio de Ilustração Digital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0f1015;
+      color: #e2e2e6;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .animated-bg {
+      background: linear-gradient(-45deg, #0f1015, #1a1b2e, #16213e, #1f1635);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.45;
+      animation: float 10s infinite ease-in-out alternate;
+      pointer-events: none;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, -40px) scale(1.1); }
+    }
+
+    .fade-in-up {
+      animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .csp-panel {
+      background-color: rgba(34, 34, 42, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid #363644;
+    }
+
+    .csp-header {
+      background-color: rgba(26, 26, 33, 0.95);
+      border-bottom: 1px solid #363644;
+    }
+
+    .csp-btn {
+      transition: all 0.15s ease;
+    }
+
+    .csp-btn:hover {
+      background-color: #383846;
+      transform: translateY(-1px);
+    }
+
+    .csp-btn.active {
+      background-color: #4a6cf7;
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(74, 108, 247, 0.4);
+    }
+
+    .checkerboard {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #e5e5e5 25%, transparent 25%),
+        linear-gradient(-45deg, #e5e5e5 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e5e5e5 75%),
+        linear-gradient(-45deg, transparent 75%, #e5e5e5 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: #1a1a22;
+      height: 6px;
+      border-radius: 3px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #4a6cf7;
+      cursor: pointer;
+    }
+
+    #drawCanvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col animated-bg">
+
+  <!-- TELA DE LOGIN -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 animated-bg">
+    <div class="orb w-72 h-72 bg-indigo-600 top-10 left-10"></div>
+    <div class="orb w-80 h-80 bg-purple-600 bottom-10 right-10" style="animation-delay: -5s;"></div>
+
+    <div class="csp-panel w-full max-w-md rounded-2xl p-8 shadow-2xl relative z-10 fade-in-up text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg">
+        <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+        </svg>
+      </div>
+
+      <h1 class="text-2xl font-bold text-white tracking-tight">Atelier BR</h1>
+      <p class="text-sm text-gray-400 mt-1 mb-7">Entre para sincronizar seus pincéis e projetos na nuvem</p>
+
+      <div class="space-y-3">
+        <button type="button" onclick="entrarNoApp('Google')" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-gray-100 text-gray-900 font-semibold text-sm flex items-center justify-center gap-3 transition active:scale-95 shadow-md cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          Continuar com Google
+        </button>
+
+        <button type="button" onclick="entrarNoApp('Apple')" class="w-full py-3 px-4 rounded-xl bg-black hover:bg-neutral-900 text-white border border-neutral-700 font-semibold text-sm flex items-center justify-center gap-3 transition active:scale-95 shadow-md cursor-pointer">
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+            <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+          </svg>
+          Continuar com Apple
+        </button>
+      </div>
+
+      <div class="my-5 flex items-center gap-3">
+        <div class="h-px bg-gray-700 flex-1"></div>
+        <span class="text-xs text-gray-500 uppercase">ou</span>
+        <div class="h-px bg-gray-700 flex-1"></div>
+      </div>
+
+      <button type="button" onclick="entrarNoApp('Visitante')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-sm text-indigo-300 hover:text-white font-semibold transition active:scale-95 cursor-pointer">
+        Entrar direto para desenhar →
+      </button>
+    </div>
+  </div>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="csp-header h-12 px-3 flex items-center justify-between text-xs z-20">
+    <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 font-bold text-indigo-400 mr-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse"></span>
+        ATELIER BR
+      </div>
+
+      <button type="button" onclick="openNewModal()" class="csp-btn px-2.5 py-1.5 rounded bg-[#2d2d39] text-white font-medium flex items-center gap-1">
+        <span>+</span> Novo
+      </button>
+
+      <label class="csp-btn px-2.5 py-1.5 rounded bg-[#2d2d39] text-gray-200 cursor-pointer flex items-center gap-1">
+        Importar
+        <input type="file" id="importInput" accept="image/*" class="hidden" onchange="importImage(event)" />
+      </label>
+
+      <button type="button" onclick="exportCanvas()" class="csp-btn px-2.5 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-medium">
+        Exportar PNG
+      </button>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <button type="button" onclick="undo()" title="Desfazer" class="csp-btn p-1.5 rounded bg-[#2d2d39] text-gray-200">↶</button>
+      <button type="button" onclick="redo()" title="Refazer" class="csp-btn p-1.5 rounded bg-[#2d2d39] text-gray-200">↷</button>
+      <button type="button" onclick="clearCanvas()" title="Limpar Tela" class="csp-btn px-2 py-1.5 rounded bg-[#2d2d39] text-red-400">Limpar</button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span id="userBadge" class="px-2.5 py-1 rounded-full bg-[#2d2d39] text-gray-300 text-[11px]">Visitante</span>
+      <button type="button" onclick="sairDoApp()" class="text-gray-400 hover:text-white text-[11px] underline">Sair</button>
+    </div>
+  </header>
+
+  <!-- ÁREA PRINCIPAL -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- BARRA DE FERRAMENTAS ESQUERDA -->
+    <aside class="csp-panel w-12 flex flex-col items-center py-3 gap-2 z-10">
+      <button type="button" data-tool="pencil" onclick="selectTool('pencil')" title="Lápis" class="tool-btn csp-btn active w-9 h-9 rounded-lg flex items-center justify-center text-base">✏️</button>
+      <button type="button" data-tool="pen" onclick="selectTool('pen')" title="Caneta Nanquim" class="tool-btn csp-btn w-9 h-9 rounded-lg flex items-center justify-center text-base">✒️</button>
+      <button type="button" data-tool="brush" onclick="selectTool('brush')" title="Pincel Aquarela" class="tool-btn csp-btn w-9 h-9 rounded-lg flex items-center justify-center text-base">🖌️</button>
+      <button type="button" data-tool="eraser" onclick="selectTool('eraser')" title="Borracha" class="tool-btn csp-btn w-9 h-9 rounded-lg flex items-center justify-center text-base">🧽</button>
+      <button type="button" data-tool="fill" onclick="selectTool('fill')" title="Balde de Tinta" class="tool-btn csp-btn w-9 h-9 rounded-lg flex items-center justify-center text-base">🪣</button>
+      <button type="button" data-tool="line" onclick="selectTool('line')" title="Linha Reta" class="tool-btn csp-btn w-9 h-9 rounded-lg flex items-center justify-center text-base">📏</button>
+
+      <div class="w-6 h-px bg-gray-700 my-1"></div>
+
+      <input type="color" id="colorPicker" value="#1e1e24" onchange="changeColor(this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" title="Cor Principal" />
+    </aside>
+
+    <!-- PAINEL DE PROPRIEDADES DO PINCEL -->
+    <aside class="csp-panel w-52 p-3 flex flex-col gap-4 text-xs z-10 hidden sm:flex">
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">Propriedades</div>
+        <div id="toolName" class="text-sm font-semibold text-white mb-3">Lápis Grafite</div>
+
+        <label class="block text-gray-300 mb-1 flex justify-between">
+          <span>Tamanho</span>
+          <span id="sizeVal">6 px</span>
+        </label>
+        <input type="range" id="brushSize" min="1" max="80" value="6" oninput="updateBrushSize(this.value)" class="w-full mb-4" />
+
+        <label class="block text-gray-300 mb-1 flex justify-between">
+          <span>Opacidade</span>
+          <span id="opacityVal">100%</span>
+        </label>
+        <input type="range" id="brushOpacity" min="10" max="100" value="100" oninput="updateBrushOpacity(this.value)" class="w-full" />
+      </div>
+
+      <div class="border-t border-gray-700 pt-3">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">Paleta Rápida</div>
+        <div class="grid grid-cols-5 gap-1.5">
+          <button type="button" onclick="setPresetColor('#000000')" class="w-6 h-6 rounded bg-black border border-gray-600"></button>
+          <button type="button" onclick="setPresetColor('#ffffff')" class="w-6 h-6 rounded bg-white border border-gray-600"></button>
+          <button type="button" onclick="setPresetColor('#ef4444')" class="w-6 h-6 rounded bg-red-500"></button>
+          <button type="button" onclick="setPresetColor('#3b82f6')" class="w-6 h-6 rounded bg-blue-500"></button>
+          <button type="button" onclick="setPresetColor('#10b981')" class="w-6 h-6 rounded bg-emerald-500"></button>
+          <button type="button" onclick="setPresetColor('#f59e0b')" class="w-6 h-6 rounded bg-amber-500"></button>
+          <button type="button" onclick="setPresetColor('#8b5cf6')" class="w-6 h-6 rounded bg-violet-500"></button>
+          <button type="button" onclick="setPresetColor('#ec4899')" class="w-6 h-6 rounded bg-pink-500"></button>
+          <button type="button" onclick="setPresetColor('#78350f')" class="w-6 h-6 rounded bg-amber-900"></button>
+          <button type="button" onclick="setPresetColor('#6b7280')" class="w-6 h-6 rounded bg-gray-500"></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA DA TELA (CANVAS) -->
+    <main class="flex-1 flex items-center justify-center p-4 overflow-auto relative">
+      <div id="canvasWrapper" class="shadow-2xl checkerboard rounded overflow-hidden relative">
+        <canvas id="drawCanvas" width="900" height="620" class="block cursor-crosshair"></canvas>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL NOVO PROJETO -->
+  <div id="newModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="csp-panel rounded-xl p-6 w-full max-w-sm shadow-2xl fade-in-up">
+      <h2 class="text-base font-bold text-white mb-4">Criar Nova Tela</h2>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-gray-400 mb-1">Largura (px)</label>
+          <input type="number" id="canvasWidthInput" value="900" class="w-full px-3 py-2 rounded bg-[#181820] border border-gray-700 text-white" />
+        </div>
+        <div>
+          <label class="block text-gray-400 mb-1">Altura (px)</label>
+          <input type="number" id="canvasHeightInput" value="620" class="w-full px-3 py-2 rounded bg-[#181820] border border-gray-700 text-white" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-6 text-xs">
+        <button type="button" onclick="closeNewModal()" class="px-3 py-2 rounded bg-gray-700 text-gray-200 hover:bg-gray-600">Cancelar</button>
+        <button type="button" onclick="createNewCanvas()" class="px-4 py-2 rounded bg-indigo-600 text-white font-semibold hover:bg-indigo-500">Criar Tela</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function entrarNoApp(modo) {
+      const badge = document.getElementById('userBadge');
+      if (badge) {
+        badge.textContent = modo === 'Visitante' ? 'Modo Local' : 'Conta ' + modo;
+      }
+      const telaLogin = document.getElementById('loginScreen');
+      if (telaLogin) {
+        telaLogin.style.display = 'none';
+      }
+    }
+
+    function sairDoApp() {
+      const telaLogin = document.getElementById('loginScreen');
+      if (telaLogin) {
+        telaLogin.style.display = 'flex';
+      }
+    }
+
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    let isDrawing = false;
+    let currentTool = 'pencil';
+    let currentColor = '#1e1e24';
+    let brushSize = 6;
+    let brushOpacity = 1;
+    let startX = 0;
+    let startY = 0;
+    let snapshot = null;
+
+    let history = [];
+    let historyStep = -1;
+
+    function initCanvas() {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      saveState();
+    }
+
+    function saveState() {
+      historyStep++;
+      if (historyStep < history.length) {
+        history.length = historyStep;
+      }
+      history.push(canvas.toDataURL());
+    }
+
+    function undo() {
+      if (historyStep > 0) {
+        historyStep--;
+        restoreState(history[historyStep]);
+      }
+    }
+
+    function redo() {
+      if (historyStep < history.length - 1) {
+        historyStep++;
+        restoreState(history[historyStep]);
+      }
+    }
+
+    function restoreState(dataUrl) {
+      const img = new Image();
+      img.src = dataUrl;
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+      };
+    }
+
+    const toolNames = {
+      pencil: 'Lápis Grafite',
+      pen: 'Caneta Nanquim',
+      brush: 'Pincel Aquarela',
+      eraser: 'Borracha',
+      fill: 'Balde de Tinta',
+      line: 'Linha Reta'
+    };
+
+    function selectTool(tool) {
+      currentTool = tool;
+      document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelector(`[data-tool="${tool}"]`).classList.add('active');
+      document.getElementById('toolName').textContent = toolNames[tool];
+    }
+
+    function changeColor(color) {
+      currentColor = color;
+    }
+
+    function setPresetColor(color) {
+      currentColor = color;
+      document.getElementById('colorPicker').value = color;
+    }
+
+    function updateBrushSize(val) {
+      brushSize = parseInt(val);
+      document.getElementById('sizeVal').textContent = `${val} px`;
+    }
+
+    function updateBrushOpacity(val) {
+      brushOpacity = parseInt(val) / 100;
+      document.getElementById('opacityVal').textContent = `${val}%`;
+    }
+
+    function getCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      const { x, y } = getCoords(e);
+
+      if (currentTool === 'fill') {
+        ctx.fillStyle = currentColor;
+        ctx.globalAlpha = brushOpacity;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.globalAlpha = 1;
+        saveState();
+        return;
+      }
+
+      isDrawing = true;
+      startX = x;
+      startY = y;
+      snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      configureContext();
+    }
+
+    function configureContext() {
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = brushSize;
+
+      if (currentTool === 'eraser') {
+        ctx.strokeStyle = '#ffffff';
+        ctx.globalAlpha = 1;
+      } else if (currentTool === 'brush') {
+        ctx.strokeStyle = currentColor;
+        ctx.globalAlpha = brushOpacity * 0.45;
+      } else if (currentTool === 'pencil') {
+        ctx.strokeStyle = currentColor;
+        ctx.globalAlpha = brushOpacity * 0.85;
+      } else {
+        ctx.strokeStyle = currentColor;
+        ctx.globalAlpha = brushOpacity;
+      }
+    }
+
+    function draw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const { x, y } = getCoords(e);
+
+      if (currentTool === 'line') {
+        ctx.putImageData(snapshot, 0, 0);
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      } else {
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
+    }
+
+    function stopDraw() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      ctx.globalAlpha = 1;
+      saveState();
+    }
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', draw);
+    window.addEventListener('mouseup', stopDraw);
+
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', draw, { passive: false });
+    window.addEventListener('touchend', stopDraw);
+
+    function openNewModal() {
+      const modal = document.getElementById('newModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeNewModal() {
+      const modal = document.getElementById('newModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function createNewCanvas() {
+      const w = parseInt(document.getElementById('canvasWidthInput').value) || 900;
+      const h = parseInt(document.getElementById('canvasHeightInput').value) || 620;
+      canvas.width = w;
+      canvas.height = h;
+      history = [];
+      historyStep = -1;
+      initCanvas();
+      closeNewModal();
+    }
+
+    function clearCanvas() {
+      ctx.fillStyle
+  
